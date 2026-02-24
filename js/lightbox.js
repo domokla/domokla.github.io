@@ -15,6 +15,7 @@
             var fullSrc = thumbSrc.replace('_min.', '.');
 
             return {
+                thumbSrc: thumbSrc,
                 fullSrc: fullSrc,
                 alt: img.getAttribute('alt') || ''
             };
@@ -66,9 +67,22 @@
     var touchEndX = 0;
 
     function setImage(index) {
-        currentIndex = (index + items.length) % items.length;
-        image.src = items[currentIndex].fullSrc;
-        image.alt = items[currentIndex].alt;
+        var targetIndex = (index + items.length) % items.length;
+        currentIndex = targetIndex;
+        var item = items[targetIndex];
+
+        image.src = item.thumbSrc;
+        image.alt = item.alt;
+        image.decoding = 'async';
+
+        var hiRes = new Image();
+        hiRes.decoding = 'async';
+        hiRes.src = item.fullSrc;
+        hiRes.onload = function () {
+            if (currentIndex === targetIndex) {
+                image.src = item.fullSrc;
+            }
+        };
     }
 
     function openLightbox(index) {
